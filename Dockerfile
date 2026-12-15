@@ -1,17 +1,20 @@
-# 1단계: 빌드
-FROM node:24-alpine AS build
+# ---- 빌드 단계 ----
+FROM node:24-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build && npm prune --omit=dev
 
-# 2단계: 실행
+COPY package*.json ./
+RUN npm ci && npm cache clean --force
+
+COPY . .
+RUN npm run build && npm prune --omit=dev && npm cache clean --force
+
+# ---- 실행 단계 ----
 FROM node:24-alpine
 WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/package*.json ./
+
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+
 EXPOSE 3000
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/main"]
