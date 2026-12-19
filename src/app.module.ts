@@ -7,6 +7,9 @@ import { User } from './user/user.entity';
 import { AuthModule } from './auth/auth.module';
 import { MeatCut } from './meat-cut/meat-cut.entity';
 import { MeatCutModule } from './meat-cut/meat-cut.module';
+import { Recipe } from './recipe/recipe.entity';
+import { RecipeStep } from './recipe/recipe-step.entity';
+import { RecipeModule } from './recipe/recipe.module';
 
 @Module({
   imports: [
@@ -18,7 +21,7 @@ import { MeatCutModule } from './meat-cut/meat-cut.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, MeatCut],
+      entities: [User, MeatCut, Recipe, RecipeStep],
       synchronize: true, // 개발 중에만 true, 나중에 실제 서비스할 땐 false로 바꿔야 함
       extra: {
         allowPublicKeyRetrieval: true,
@@ -27,6 +30,7 @@ import { MeatCutModule } from './meat-cut/meat-cut.module';
     TypeOrmModule.forFeature([User]),
     AuthModule,
     MeatCutModule,
+    RecipeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
