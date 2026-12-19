@@ -20,8 +20,9 @@ jobs:
             cd /home/ubuntu/app
             git fetch origin main
             git reset --hard origin/main
+            docker compose rm -sf app
             docker builder prune -af
-            docker image prune -f
+            docker image prune -af
             docker compose up -d --build --remove-orphans
             docker image prune -f
             sleep 15
