@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Recipe } from './recipe.entity';
 import { RecipeStep } from './recipe-step.entity';
+import { MeatCutService } from '../meat-cut/meat-cut.service';
 
 @Injectable()
 export class RecipeService {
@@ -11,6 +12,7 @@ export class RecipeService {
     private recipeRepository: Repository<Recipe>,
     @InjectRepository(RecipeStep)
     private stepRepository: Repository<RecipeStep>,
+    private meatCutService: MeatCutService,
   ) {}
 
   // #8 레시피 상세
@@ -30,7 +32,8 @@ export class RecipeService {
   }
 
   // #45 부위별 레시피 목록
-  findByMeatCut(meatCutId: number) {
+  async findByMeatCut(meatCutId: number) {
+    await this.meatCutService.findOne(meatCutId);
     return this.recipeRepository.find({
       where: { meatCutId },
       select: { id: true, title: true, imageUrl: true, cookingTime: true, difficulty: true },

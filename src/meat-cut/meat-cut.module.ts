@@ -8,5 +8,6 @@ import { MeatCutService } from './meat-cut.service';
   imports: [TypeOrmModule.forFeature([MeatCut])],
   controllers: [MeatCutController],
   providers: [MeatCutService],
+  exports: [MeatCutService],
 })
 export class MeatCutModule {}
