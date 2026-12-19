@@ -20,8 +20,9 @@ jobs:
             cd /home/ubuntu/app
             git fetch origin main
             git reset --hard origin/main
+            docker builder prune -af
+            docker image prune -f
             docker compose up -d --build --remove-orphans
             docker image prune -f
-            docker builder prune -f --filter "until=72h"
             sleep 15
             curl -fsS http://127.0.0.1:3000/health
