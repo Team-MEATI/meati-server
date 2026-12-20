@@ -10,6 +10,8 @@ import { MeatCutModule } from './meat-cut/meat-cut.module';
 import { Recipe } from './recipe/recipe.entity';
 import { RecipeStep } from './recipe/recipe-step.entity';
 import { RecipeModule } from './recipe/recipe.module';
+import { Bookmark } from './bookmark/bookmark.entity';
+import { BookmarkModule } from './bookmark/bookmark.module';
 
 @Module({
   imports: [
@@ -21,7 +23,7 @@ import { RecipeModule } from './recipe/recipe.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, MeatCut, Recipe, RecipeStep],
+      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark],
       synchronize: true, // 개발 중에만 true, 나중에 실제 서비스할 땐 false로 바꿔야 함
       extra: {
         allowPublicKeyRetrieval: true,
@@ -31,6 +33,7 @@ import { RecipeModule } from './recipe/recipe.module';
     AuthModule,
     MeatCutModule,
     RecipeModule,
+    BookmarkModule,
   ],
   controllers: [AppController],
   providers: [AppService],
