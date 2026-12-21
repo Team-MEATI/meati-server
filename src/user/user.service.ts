@@ -14,7 +14,7 @@ export class UserService {
   async getMe(userId: number) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) throw new UnauthorizedException('존재하지 않는 사용자입니다. 다시 로그인해주세요');
-    const { password, ...profile } = user; // 비밀번호는 빼고 보냄
+    const { password, googleId, ...profile } = user; // 비밀번호는 빼고 보냄
     return profile;
   }
 
