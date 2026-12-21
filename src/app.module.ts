@@ -12,6 +12,7 @@ import { RecipeStep } from './recipe/recipe-step.entity';
 import { RecipeModule } from './recipe/recipe.module';
 import { Bookmark } from './bookmark/bookmark.entity';
 import { BookmarkModule } from './bookmark/bookmark.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { BookmarkModule } from './bookmark/bookmark.module';
     MeatCutModule,
     RecipeModule,
     BookmarkModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],
