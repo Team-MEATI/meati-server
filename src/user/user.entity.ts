@@ -13,7 +13,7 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  @Column({ nullable: true })
   password: string;
 
   @Column()
@@ -33,4 +33,7 @@ export class User {
 
   @Column({ default: false })
   onboardingCompleted!: boolean;
+
+  @Column({ unique: true, nullable: true })
+  googleId: string;
 }
