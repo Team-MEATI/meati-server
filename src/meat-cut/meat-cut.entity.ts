@@ -25,4 +25,8 @@ export class MeatCut {
 
   @Column({ nullable: true })
   imageUrl: string;
+
+  @Column({ default: true })
+  timerSupported!: boolean;
+
 }
