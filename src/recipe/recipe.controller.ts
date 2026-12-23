@@ -1,6 +1,7 @@
 import { Controller, Get, Param, ParseEnumPipe, ParseIntPipe, Query, Req, UseGuards } from '@nestjs/common';
 import { RecipeService } from './recipe.service';
 import { Difficulty, RecipeSort } from './difficulty.enum';
+import { CookingTool } from '../meat-cut/cooking-tool.enum';
 import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import type { OptionalAuthRequest } from '../auth/optional-jwt-auth.guard';
 
@@ -28,8 +29,11 @@ export class RecipeController {
 
   // 조리 가이드
   @Get('recipes/:id/steps')
-  findSteps(@Param('id', ParseIntPipe) id: number) {
-    return this.recipeService.findSteps(id);
+  findSteps(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('tool', new ParseEnumPipe(CookingTool, { optional: true })) tool?: CookingTool,
+  ) {
+    return this.recipeService.findSteps(id, tool);
   }
 
   // 부위별 레시피 목록

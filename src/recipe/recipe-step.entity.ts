@@ -15,6 +15,10 @@ export class RecipeStep {
   @Column({ nullable: true })
   imageUrl!: string;
 
+  // null이면 모든 도구 공통, 값이 있으면 그 도구 전용 단계
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  tool!: string | null;
+
   @Column()
   recipeId!: number;
 
