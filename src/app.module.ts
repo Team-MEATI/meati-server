@@ -15,6 +15,7 @@ import { BookmarkModule } from './bookmark/bookmark.module';
 import { UserModule } from './user/user.module';
 import { UserIngredient } from './ingredient/user-ingredient.entity';
 import { IngredientModule } from './ingredient/ingredient.module';
+import { ScanModule } from './scan/scan.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { IngredientModule } from './ingredient/ingredient.module';
     BookmarkModule,
     UserModule,
     IngredientModule,
+    ScanModule,
   ],
   controllers: [AppController],
   providers: [AppService],
