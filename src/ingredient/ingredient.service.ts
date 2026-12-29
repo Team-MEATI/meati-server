@@ -50,7 +50,8 @@ export class IngredientService {
     const item = await this.ingredientRepository.findOneBy({ id, userId });
     if (!item) throw new NotFoundException('재료를 찾을 수 없습니다');
     Object.assign(item, dto);
-    return this.ingredientRepository.save(item);
+    await this.ingredientRepository.save(item);
+    return this.ingredientRepository.findOneBy({ id, userId });
   }
 
   // 재료 삭제 (본인 것만)
