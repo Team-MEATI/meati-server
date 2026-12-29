@@ -3,11 +3,15 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { MeatCut } from '../meat-cut/meat-cut.entity';
+import { ScanRecord } from './scan-record.entity';
+import { UpdateScanDto } from './update-scan.dto';
 
 // 라벨 서버(FastAPI)가 돌려주는 값
 interface LabelResult {
@@ -38,27 +42,84 @@ export class ScanService {
     private config: ConfigService,
     @InjectRepository(MeatCut)
     private meatCutRepository: Repository<MeatCut>,
+    @InjectRepository(ScanRecord)
+    private scanRepository: Repository<ScanRecord>,
   ) {}
 
-  async scan(image: Buffer) {
+  async scan(userId: number, image: Buffer) {
     const label = await this.recognize(image);
     const meatCut = label.cut_name_en
       ? await this.findMeatCut(label.cut_name_en)
       : null;
 
+    const read = {
+      cutNameEn: label.cut_name_en,
+      feeding: label.feeding,
+      weightG: label.weight_g,
+      priceAud: label.price_aud,
+      pricePerKgAud: label.price_per_kg_aud,
+    };
+    const scanId = await this.saveRecord({ userId, meatCutId: meatCut?.id ?? null, ...read });
+
     return {
+      scanId, // 값을 고치거나 직접 입력할 때 사용
       success: meatCut !== null,
       // 라벨은 읽었지만 우리 DB에 없는 부위면 cut_not_supported
       reason: meatCut ? null : (label.reason ?? 'cut_not_supported'),
-      label: {
-        cutNameEn: label.cut_name_en,
-        feeding: label.feeding,
-        weightG: label.weight_g,
-        priceAud: label.price_aud,
-        pricePerKgAud: label.price_per_kg_aud,
-      },
+      label: read,
       meatCut,
     };
+  }
+
+  // 내 스캔 기록. 부위를 못 읽고 직접 입력도 안 한 기록은 빼고 보여줌
+  findMine(userId: number) {
+    return this.scanRepository.find({
+      where: [
+        { userId, meatCutId: Not(IsNull()) },
+        { userId, cutNameEn: Not(IsNull()) },
+      ],
+      relations: { meatCut: true },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+  }
+
+  // 스캔 기록 수정 (본인 것만)
+  async update(userId: number, id: number, dto: UpdateScanDto) {
+    const record = await this.scanRepository.findOne({
+      where: { id, userId },
+      relations: { meatCut: true },
+    });
+    if (!record) throw new NotFoundException('스캔 기록을 찾을 수 없습니다');
+
+    if (dto.meatCutId !== undefined) {
+      const meatCut = await this.meatCutRepository.findOneBy({ id: dto.meatCutId });
+      if (!meatCut) throw new NotFoundException('부위를 찾을 수 없습니다');
+      record.meatCut = meatCut;
+    }
+    // 안 보낸 값(undefined)은 빼고 보낸 값만 덮어쓰기
+    const changes = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+    Object.assign(record, changes);
+    return this.scanRepository.save(record);
+  }
+
+  // 스캔 기록 삭제 (본인 것만)
+  async remove(userId: number, id: number) {
+    const result = await this.scanRepository.delete({ id, userId });
+    if (!result.affected) throw new NotFoundException('스캔 기록을 찾을 수 없습니다');
+  }
+
+  private async saveRecord(data: Partial<ScanRecord>) {
+    try {
+      const saved = await this.scanRepository.save(this.scanRepository.create(data));
+      return saved.id;
+    } catch (e: any) {
+      if (e.code === 'ER_NO_REFERENCED_ROW_2') {
+        throw new UnauthorizedException('존재하지 않는 사용자입니다. 다시 로그인해주세요');
+      }
+      throw e;
+    }
   }
 
   private findMeatCut(cutName: string) {
