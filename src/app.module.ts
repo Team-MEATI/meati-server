@@ -18,6 +18,9 @@ import { IngredientModule } from './ingredient/ingredient.module';
 import { ScanRecord } from './scan/scan-record.entity';
 import { ScanModule } from './scan/scan.module';
 import { UploadModule } from './upload/upload.module';
+import { Pairing } from './pairing/pairing.entity';
+import { PairingBookmark } from './pairing/pairing-bookmark.entity';
+import { PairingModule } from './pairing/pairing.module';
 
 @Module({
   imports: [
@@ -29,7 +32,7 @@ import { UploadModule } from './upload/upload.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord],
+      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord, Pairing, PairingBookmark],
       synchronize: true, // 개발 중에만 true, 나중에 실제 서비스할 땐 false로 바꿔야 함
       extra: {
         allowPublicKeyRetrieval: true,
@@ -44,6 +47,7 @@ import { UploadModule } from './upload/upload.module';
     IngredientModule,
     ScanModule,
     UploadModule,
+    PairingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
