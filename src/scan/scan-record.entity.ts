@@ -37,6 +37,13 @@ export class ScanRecord {
   @Column({ type: 'double', nullable: true })
   pricePerKgAud!: number | null;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  imageUrl!: string | null; // 라벨 사진. 저장에 실패하면 null
+
+  // 사진 삭제용 값이라 조회 결과에는 안 나오게 함
+  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
+  imagePublicId!: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 }
