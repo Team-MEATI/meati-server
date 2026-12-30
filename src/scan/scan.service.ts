@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Not, Repository } from 'typeorm';
 import { MeatCut } from '../meat-cut/meat-cut.entity';
+import { UploadService } from '../upload/upload.service';
 import { ScanRecord } from './scan-record.entity';
 import { UpdateScanDto } from './update-scan.dto';
 
@@ -44,6 +45,7 @@ export class ScanService {
     private meatCutRepository: Repository<MeatCut>,
     @InjectRepository(ScanRecord)
     private scanRepository: Repository<ScanRecord>,
+    private uploadService: UploadService,
   ) {}
 
   async scan(userId: number, image: Buffer) {
@@ -59,7 +61,16 @@ export class ScanService {
       priceAud: label.price_aud,
       pricePerKgAud: label.price_per_kg_aud,
     };
-    const scanId = await this.saveRecord({ userId, meatCutId: meatCut?.id ?? null, ...read });
+    // 사진 저장은 실패해도 스캔 결과는 보여줌
+    const photo = await this.uploadService.upload(image, 'labels').catch(() => null);
+
+    const scanId = await this.saveRecord({
+      userId,
+      meatCutId: meatCut?.id ?? null,
+      ...read,
+      imageUrl: photo?.url ?? null,
+      imagePublicId: photo?.publicId ?? null,
+    });
 
     return {
       scanId, // 값을 고치거나 직접 입력할 때 사용
@@ -67,6 +78,7 @@ export class ScanService {
       // 라벨은 읽었지만 우리 DB에 없는 부위면 cut_not_supported
       reason: meatCut ? null : (label.reason ?? 'cut_not_supported'),
       label: read,
+      imageUrl: photo?.url ?? null,
       meatCut,
     };
   }
@@ -106,8 +118,14 @@ export class ScanService {
 
   // 스캔 기록 삭제 (본인 것만)
   async remove(userId: number, id: number) {
-    const result = await this.scanRepository.delete({ id, userId });
-    if (!result.affected) throw new NotFoundException('스캔 기록을 찾을 수 없습니다');
+    const record = await this.scanRepository.findOne({
+      where: { id, userId },
+      select: { id: true, imagePublicId: true },
+    });
+    if (!record) throw new NotFoundException('스캔 기록을 찾을 수 없습니다');
+
+    await this.scanRepository.delete({ id, userId });
+    if (record.imagePublicId) await this.uploadService.remove(record.imagePublicId);
   }
 
   private async saveRecord(data: Partial<ScanRecord>) {

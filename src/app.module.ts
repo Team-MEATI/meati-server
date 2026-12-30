@@ -17,6 +17,7 @@ import { UserIngredient } from './ingredient/user-ingredient.entity';
 import { IngredientModule } from './ingredient/ingredient.module';
 import { ScanRecord } from './scan/scan-record.entity';
 import { ScanModule } from './scan/scan.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { ScanModule } from './scan/scan.module';
     UserModule,
     IngredientModule,
     ScanModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],
