@@ -11,7 +11,7 @@ export interface UploadedImage {
 export class UploadService {
   private readonly logger = new Logger(UploadService.name);
 
-  constructor(config: ConfigService) {
+  constructor(private config: ConfigService) {
     cloudinary.config({
       cloud_name: config.get<string>('CLOUDINARY_CLOUD_NAME'),
       api_key: config.get<string>('CLOUDINARY_API_KEY'),
@@ -33,6 +33,14 @@ export class UploadService {
       this.logger.error(`사진 저장 실패: ${error?.http_code ?? ''} ${message}`);
       throw new BadGatewayException('사진을 저장하지 못했습니다. 잠시 후 다시 시도해주세요');
     }
+  }
+
+  // 이 사용자가 POST /uploads로 올린 사진이면 publicId를, 아니면 null을 돌려줌
+  findOwnPublicId(url: string, userId: number): string | null {
+    const base = `https://res.cloudinary.com/${this.config.get<string>('CLOUDINARY_CLOUD_NAME')}/image/upload/`;
+    if (!url.startsWith(base)) return null;
+    const match = /^(?:v\d+\/)?(meati\/uploads\/(\d+)\/[\w-]+)\.jpg$/.exec(url.slice(base.length));
+    return match && Number(match[2]) === userId ? match[1] : null;
   }
 
   // 사진 지우기. 실패해도 앱 기능은 막지 않고 로그만 남김
