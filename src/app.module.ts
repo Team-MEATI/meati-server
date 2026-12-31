@@ -25,6 +25,8 @@ import { Post } from './post/post.entity';
 import { PostLike } from './post/post-like.entity';
 import { Comment } from './post/comment.entity';
 import { PostModule } from './post/post.module';
+import { BbqSpot } from './bbq/bbq-spot.entity';
+import { BbqModule } from './bbq/bbq.module';
 
 @Module({
   imports: [
@@ -36,7 +38,7 @@ import { PostModule } from './post/post.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord, Pairing, PairingBookmark, Post, PostLike, Comment],
+      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord, Pairing, PairingBookmark, Post, PostLike, Comment, BbqSpot],
       synchronize: true, // 개발 중에만 true, 나중에 실제 서비스할 땐 false로 바꿔야 함
       extra: {
         allowPublicKeyRetrieval: true,
@@ -53,6 +55,7 @@ import { PostModule } from './post/post.module';
     UploadModule,
     PairingModule,
     PostModule,
+    BbqModule,
   ],
   controllers: [AppController],
   providers: [AppService],
