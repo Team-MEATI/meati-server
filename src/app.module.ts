@@ -21,6 +21,10 @@ import { UploadModule } from './upload/upload.module';
 import { Pairing } from './pairing/pairing.entity';
 import { PairingBookmark } from './pairing/pairing-bookmark.entity';
 import { PairingModule } from './pairing/pairing.module';
+import { Post } from './post/post.entity';
+import { PostLike } from './post/post-like.entity';
+import { Comment } from './post/comment.entity';
+import { PostModule } from './post/post.module';
 
 @Module({
   imports: [
@@ -32,7 +36,7 @@ import { PairingModule } from './pairing/pairing.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord, Pairing, PairingBookmark],
+      entities: [User, MeatCut, Recipe, RecipeStep, Bookmark, UserIngredient, ScanRecord, Pairing, PairingBookmark, Post, PostLike, Comment],
       synchronize: true, // 개발 중에만 true, 나중에 실제 서비스할 땐 false로 바꿔야 함
       extra: {
         allowPublicKeyRetrieval: true,
@@ -48,6 +52,7 @@ import { PairingModule } from './pairing/pairing.module';
     ScanModule,
     UploadModule,
     PairingModule,
+    PostModule,
   ],
   controllers: [AppController],
   providers: [AppService],
